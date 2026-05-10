@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexBank — Account Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">Nex<span>Bank</span></div>
+</header>
+
+<div class="app">
+  <aside class="sidebar">
+    <div style="padding: 0 1.2rem 0.5rem;">
+      <button class="nav-btn active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">◈</span> Dashboard
+      </button>
+      <button class="nav-btn" onclick="showPage('create')" id="nav-create">
+        <span class="nav-icon">+</span> New Account
+      </button>
+      <button class="nav-btn" onclick="showPage('reports')" id="nav-reports">
+        <span class="nav-icon">≡</span> Reports
+      </button>
+      <button class="nav-btn" onclick="showPage('queue')" id="nav-queue">
+        <span class="nav-icon">⇌</span> Service Queue
+      </button>
+    </div>
+    <div class="sidebar-section">Accounts</div>
+    <div id="sidebar-accounts">
+      <div class="empty-state" style="padding: 1rem;">
+        <p style="font-size:0.7rem;">No accounts yet</p>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-title">Dashboard</div>
+      <div class="page-sub">System overview — all accounts at a glance</div>
+      <div class="stat-grid" id="stat-grid">
+        <div class="stat-box gold">
+          <div class="stat-label">Total Accounts</div>
+          <div class="stat-val" id="stat-total">0</div>
+          <div class="stat-hint">registered customers</div>
+        </div>
+        <div class="stat-box green">
+          <div class="stat-label">Total Deposits</div>
+          <div class="stat-val" id="stat-deposits">₹0</div>
+          <div class="stat-hint">across all accounts</div>
+        </div>
+        <div class="stat-box blue">
+          <div class="stat-label">Total Transactions</div>
+          <div class="stat-val" id="stat-txns">0</div>
+          <div class="stat-hint">all time</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Top Customers by Balance</div>
+        <div id="top-customers">
+          <div class="empty-state">
+            <div class="empty-icon">🏦</div>
+            <p>Create accounts to see rankings</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">All Accounts</div>
+        <div id="all-accounts-table">
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>No accounts created yet</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CREATE ACCOUNT PAGE -->
+    <div class="page" id="page-create">
+      <div class="page-title">New Account</div>
+      <div class="page-sub">Register a new customer account</div>
+      <div class="card">
+        <div class="card-title">Account Details</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="new-name" placeholder="e.g. Arjun Sharma">
+          </div>
+          <div class="form-group">
+            <label>Account Type</label>
+            <select id="new-type">
+              <option value="savings">Savings Account</option>
+              <option value="current">Current Account</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Opening Balance (₹)</label>
+            <input type="number" id="new-balance" placeholder="e.g. 10000" min="0">
+          </div>
+          <div class="form-group" id="savings-fields">
+            <label>Interest Rate (% p.a.)</label>
+            <input type="number" id="new-interest" placeholder="e.g. 4.5" step="0.1" value="4.5">
+          </div>
+          <div class="form-group" id="current-fields" style="display:none;">
+            <label>Overdraft Limit (₹)</label>
+            <input type="number" id="new-overdraft" placeholder="e.g. 50000" value="50000">
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="text" id="new-phone" placeholder="e.g. 9876543210">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-gold" onclick="createAccount()">Create Account</button>
+          <button class="btn btn-outline" onclick="clearForm()">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACCOUNT DETAIL PAGE -->
+    <div class="page" id="page-account">
+      <div id="account-detail-content">
+        <div class="empty-state"><p>Select an account from the sidebar</p></div>
+      </div>
+    </div>
+
+    <!-- REPORTS PAGE -->
+    <div class="page" id="page-reports">
+      <div class="page-title">Financial Reports</div>
+      <div class="page-sub">System-wide analytics and summaries</div>
+      <div id="report-content">
+        <div class="empty-state">
+          <div class="empty-icon">📊</div>
+          <p>Create accounts to generate reports</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SERVICE QUEUE PAGE -->
+    <div class="page" id="page-queue">
+      <div class="page-title">Service Queue</div>
+      <div class="page-sub">FIFO queue for loan &amp; service requests</div>
+      <div class="card">
+        <div class="card-title">Add Request</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Customer Name</label>
+            <input type="text" id="q-name" placeholder="Customer name">
+          </div>
+          <div class="form-group">
+            <label>Request Type</label>
+            <select id="q-type">
+              <option value="Loan Application">Loan Application</option>
+              <option value="Account Upgrade">Account Upgrade</option>
+              <option value="Card Request">Card Request</option>
+              <option value="KYC Update">KYC Update</option>
+              <option value="Dispute Resolution">Dispute Resolution</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Amount (₹) — if applicable</label>
+            <input type="number" id="q-amount" placeholder="e.g. 100000">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="enqueueRequest()">Add to Queue</button>
+          <button class="btn btn-green" onclick="processNext()">Process Next →</button>
+          <button class="btn btn-outline" onclick="clearQueue()">Clear All</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          Pending Requests (<span id="q-count">0</span>)
+        </div>
+        <div id="queue-list">
+          <div class="empty-state">
+            <div class="empty-icon">⇌</div>
+            <p>No pending requests</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Processed Requests</div>
+        <div id="processed-list">
+          <div class="empty-state"><p>No requests processed yet</p></div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div id="toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
